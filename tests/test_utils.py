@@ -113,6 +113,14 @@ def test_the_first_reachable_cdn_resolves_the_placeholder(responder):
     )
 
 
+def test_the_localized_placeholder_is_resolved_too(responder):
+    responder(200)
+
+    assert resolve_steam_clan_image_url("{STEAM_CLAN_LOC_IMAGE}/a.png") == (
+        "https://clan.akamai.steamstatic.com/images/a.png"
+    )
+
+
 def test_the_second_cdn_is_tried_when_the_first_fails(responder):
     responder(404, 200)
 

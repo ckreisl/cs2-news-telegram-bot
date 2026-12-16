@@ -16,6 +16,10 @@ URL_RE = re.compile(
 HREF_RE = re.compile(r'href="([^"]+)"')
 
 STEAM_CLAN_IMAGE = "{STEAM_CLAN_IMAGE}"
+# Steam uses the LOC variant for images that have per-language versions; it
+# is served from the same CDN path.
+STEAM_CLAN_LOC_IMAGE = "{STEAM_CLAN_LOC_IMAGE}"
+STEAM_CLAN_IMAGE_PLACEHOLDERS = (STEAM_CLAN_IMAGE, STEAM_CLAN_LOC_IMAGE)
 STEAM_CLAN_IMAGE_HOSTS = (
     "https://clan.akamai.steamstatic.com/images",
     "https://clan.fastly.steamstatic.com/images",
@@ -69,12 +73,16 @@ def get_redirected_url(url: str) -> str:
 
 
 def resolve_steam_clan_image_url(text: str) -> str:
-    """Substitute Steam's ``{STEAM_CLAN_IMAGE}`` placeholder with a live CDN host."""
-    if STEAM_CLAN_IMAGE not in text:
+    """Substitute Steam's clan image placeholder with a live CDN host.
+
+    Handles both ``{STEAM_CLAN_IMAGE}`` and ``{STEAM_CLAN_LOC_IMAGE}``.
+    """
+    placeholder = next((p for p in STEAM_CLAN_IMAGE_PLACEHOLDERS if p in text), None)
+    if placeholder is None:
         return text
 
     for host in STEAM_CLAN_IMAGE_HOSTS:
-        resolved = text.replace(STEAM_CLAN_IMAGE, host)
+        resolved = text.replace(placeholder, host)
         if is_valid_url(resolved):
             return resolved
 
